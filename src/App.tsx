@@ -1,10 +1,10 @@
-import { Button } from "@/components/ui/button"
 import Layout from "./layout"
+import MainContent from "./components/main-content"
 
 function App() {
   return (
     <Layout>
-      <Button>Click me</Button>
+      <MainContent />
     </ Layout>
   )
 }
