@@ -90,9 +90,9 @@ export function TablePaciente() {
   const { setCurrentState } = useMenu();
   const { setCurrentPaciente } = usePaciente();
 
-  function editPaciente(paciente: Paciente) {
+  function perfilPaciente(paciente: Paciente) {
     setCurrentPaciente(paciente);
-    setCurrentState(MenuState.EDIT_PACIENTE);
+    setCurrentState(MenuState.PERFIL_PACIENTE);
   }
 
   return (
@@ -107,7 +107,7 @@ export function TablePaciente() {
 
         <TableBody>
           {pacientes.map((paciente) => (
-            <TableRow key={paciente.id} className="hover:bg-muted/40" onClick={() => editPaciente(paciente)}>
+            <TableRow key={paciente.id} className="hover:bg-muted/40" onClick={() => perfilPaciente(paciente)}>
               <TableCell className="px-4">{paciente.nome}</TableCell>
               <TableCell className="px-4">{paciente.plano}</TableCell>
             </TableRow>

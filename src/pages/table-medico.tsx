@@ -100,9 +100,9 @@ export function TableMedico() {
   const { setCurrentState } = useMenu();
   const { setCurrentMedico } = useMedico();
 
-  function editMedico(medico: Medico) {
+  function perfilMedico(medico: Medico) {
     setCurrentMedico(medico);
-    setCurrentState(MenuState.EDIT_MEDICO);
+    setCurrentState(MenuState.PERFIL_MEDICO);
   }
 
   return (
@@ -118,7 +118,7 @@ export function TableMedico() {
 
         <TableBody>
           {medicos.map((medico) => (
-            <TableRow key={medico.id} className="hover:bg-muted/40" onClick={() => editMedico(medico)}>
+            <TableRow key={medico.id} className="hover:bg-muted/40" onClick={() => perfilMedico(medico)}>
               <TableCell className="font-medium px-4">{medico.crm}</TableCell>
               <TableCell className="px-4">{medico.nome}</TableCell>
               <TableCell className="px-4">{medico.plano}</TableCell>

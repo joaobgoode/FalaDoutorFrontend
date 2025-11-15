@@ -8,6 +8,8 @@ import { useMedico } from "@/context/MedicoContext";
 import { usePaciente } from "@/context/PacienteContext";
 import { TableMedico } from "./table-medico";
 import { TablePaciente } from "./table-paciente";
+import { PerfilMedico } from "./perfil-medico";
+import { PerfilPaciente } from "./perfil-paciente";
 
 export default function MainContent() {
   const { currentState } = useMenu();
@@ -24,6 +26,8 @@ export default function MainContent() {
     [MenuState.LISTA_PACIENTES]: <TablePaciente />,
     [MenuState.NOVO_PACIENTE]: <PacienteForm />,
     [MenuState.EDIT_PACIENTE]: <PacienteForm paciente={currentPaciente} />,
+    [MenuState.PERFIL_MEDICO]: <PerfilMedico medico={currentMedico!} />,
+    [MenuState.PERFIL_PACIENTE]: <PerfilPaciente paciente={currentPaciente!} />,
   };
 
   return <>{pages[currentState]}</>;
