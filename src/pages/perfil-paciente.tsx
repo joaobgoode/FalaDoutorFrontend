@@ -78,7 +78,7 @@ export function PerfilPaciente({ paciente }: Props) {
 
             <div>
               <span className="font-semibold">Data de Nascimento:</span>
-              <p>{formatarData(paciente.dataNascimento)}</p>
+              <p>{formatarData(paciente.nascimento)}</p>
             </div>
 
             <div>

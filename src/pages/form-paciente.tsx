@@ -50,10 +50,10 @@ export function PacienteForm({ paciente }: Props) {
       setCpf(paciente.cpf);
       setPlano(paciente.plano);
 
-      const data = new Date(paciente.dataNascimento);
+      const data = new Date(paciente.nascimento);
       setDate(data);
 
-      const partes = paciente.dataNascimento.split("/");
+      const partes = paciente.nascimento.split("/");
       if (partes.length === 3) {
         const d = new Date(
           Number(partes[2]),
@@ -76,7 +76,7 @@ export function PacienteForm({ paciente }: Props) {
       id: paciente?.id ?? crypto.randomUUID(),
       nome,
       cpf,
-      dataNascimento: date ? date.toLocaleDateString("pt-BR") : "",
+      nascimento: date ? date.toLocaleDateString("pt-BR") : "",
       plano,
     };
 

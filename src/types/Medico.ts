@@ -3,6 +3,6 @@ export type Medico = {
   nome: string;
   crm: string;
   cpf: string;
-  dataNascimento: string;
+  nascimento: string;
   plano: string;
 }

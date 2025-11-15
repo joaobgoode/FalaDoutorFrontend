@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { createMedico, updateMedico } from "@/services/MedicoService";
+
 import { useEffect, useState } from "react";
 import {
   Field,
@@ -28,6 +30,7 @@ import {
 import type { Medico } from "@/types/Medico";
 import { useMenu } from '../context/MenuContext'
 import { MenuState } from "../types/Menu";
+import { useMedico } from "../context/MedicoContext";
 
 type Props = {
   medico?: Medico;
@@ -36,6 +39,7 @@ type Props = {
 export function MedicoForm({ medico }: Props) {
   const planos = ["Plano 1", "Plano 2", "Plano 3"];
   const { setCurrentState } = useMenu();
+  const { setCurrentMedico } = useMedico();
 
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
@@ -51,7 +55,7 @@ export function MedicoForm({ medico }: Props) {
       setCrm(medico.crm);
       setPlano(medico.plano);
 
-      const data = new Date(medico.dataNascimento);
+      const data = new Date(medico.nascimento);
       setDate(data);
 
     }
@@ -61,7 +65,7 @@ export function MedicoForm({ medico }: Props) {
     setCurrentState(MenuState.PERFIL_MEDICO);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     const dados: Medico = {
@@ -69,11 +73,29 @@ export function MedicoForm({ medico }: Props) {
       nome,
       cpf,
       crm,
-      dataNascimento: date ? date.toLocaleDateString("pt-BR") : "",
+      nascimento: date ? date.toISOString().substring(0, 10) : "",
       plano,
     };
 
-    alert("Dados enviados:\n\n" + JSON.stringify(dados, null, 2));
+    if (medico) {
+      try {
+        const result = await updateMedico(medico.id, dados);
+        setCurrentState(MenuState.PERFIL_MEDICO);
+        setCurrentMedico(result);
+      } catch (error: any) {
+        console.error("Erro ao atualizar médico!", error);
+        alert("Erro ao atualizar médico!");
+      }
+    } else {
+      try {
+        const result = await createMedico(dados);
+        setCurrentState(MenuState.PERFIL_MEDICO);
+        setCurrentMedico(result);
+      } catch (error: any) {
+        console.error("Erro ao criar médico!", error);
+        alert("Erro ao criar médico!");
+      }
+    }
   }
 
   return (
@@ -168,7 +190,7 @@ export function MedicoForm({ medico }: Props) {
         </FieldSet>
 
         <div className="flex gap-4">
-          <Button type="submit">
+          <Button type="submit" onClick={handleSubmit}>
             {medico ? "Salvar alterações" : "Criar"}
           </Button>
           {medico &&

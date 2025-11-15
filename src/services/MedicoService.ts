@@ -1,7 +1,7 @@
 import axios from 'axios'
 import type { Medico } from "@/types/Medico";
 
-const API_URL = "https://api.example.com/medicos";
+const API_URL = "http://localhost:3000/api/medicos";
 
 export async function getMedicos(): Promise<Medico[]> {
   const response = await axios.get(API_URL);
@@ -22,7 +22,7 @@ export async function updateMedico(
   id: string,
   medico: Partial<Medico>
 ): Promise<Medico> {
-  const response = await axios.put(`${API_URL}/${id}`, medico);
+  const response = await axios.patch(`${API_URL}/${id}`, medico);
   return response.data;
 }
 

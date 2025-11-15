@@ -1,5 +1,7 @@
 "use client";
 
+import { deleteMedico } from "@/services/MedicoService";
+
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -11,6 +13,8 @@ import type { Medico } from "@/types/Medico";
 
 import { useMenu } from "@/context/MenuContext";
 import { MenuState } from "@/types/Menu";
+import { usePaciente } from "@/context/PacienteContext";
+
 
 type Props = {
   medico: Medico;
@@ -19,19 +23,34 @@ type Props = {
 export function PerfilMedico({ medico }: Props) {
 
   const { setCurrentState } = useMenu();
+  const { setCurrentPaciente } = usePaciente();
 
   const inicial = medico.nome.charAt(0).toUpperCase();
 
   function formatarData(data: string) {
-    const partes = data.includes("/")
-      ? data.split("/")
-      : data.split("-").reverse();
+    const partes = data.substring(0, 10).split("-").reverse();
 
     return `${partes[0]}/${partes[1]}/${partes[2]}`;
   }
 
+  function formatarCPF(cpf: string) {
+    cpf = cpf.substring(0, 11)
+    return `${cpf.substring(0, 3)}.${cpf.substring(3, 6)}.${cpf.substring(6, 9)}-${cpf.substring(9, 11)}`
+  }
+
   function onEdit() {
     setCurrentState(MenuState.EDIT_MEDICO);
+  }
+
+  async function onDelete() {
+    try {
+      const response = await deleteMedico(medico.id);
+      setCurrentPaciente(undefined);
+      setCurrentState(MenuState.LISTA_MEDICOS);
+    } catch (error) {
+      console.error(error);
+      alert("Ocorreu um erro ao tentar deletar o médico.");
+    }
   }
 
   return (
@@ -55,6 +74,7 @@ export function PerfilMedico({ medico }: Props) {
             </Button>
 
             <Button
+              onClick={onDelete}
               variant="destructive"
               className="flex gap-2"
             >
@@ -79,12 +99,12 @@ export function PerfilMedico({ medico }: Props) {
 
             <div>
               <span className="font-semibold">CPF:</span>
-              <p>{medico.cpf}</p>
+              <p>{formatarCPF(medico.cpf)}</p>
             </div>
 
             <div>
               <span className="font-semibold">Data de Nascimento:</span>
-              <p>{formatarData(medico.dataNascimento)}</p>
+              <p>{formatarData(medico.nascimento)}</p>
             </div>
 
             <div>
