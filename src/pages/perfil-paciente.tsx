@@ -8,9 +8,11 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Pencil, Trash } from "lucide-react";
 
 import type { Paciente } from "@/types/Paciente";
+import { deletePaciente } from "@/services/PacienteService";
 
 import { useMenu } from "@/context/MenuContext";
 import { MenuState } from "@/types/Menu";
+import { usePaciente } from "@/context/PacienteContext";
 
 type Props = {
   paciente: Paciente;
@@ -19,19 +21,34 @@ type Props = {
 export function PerfilPaciente({ paciente }: Props) {
 
   const { setCurrentState } = useMenu();
+  const { setCurrentPaciente } = usePaciente();
 
   const inicial = paciente.nome.charAt(0).toUpperCase();
 
   function formatarData(data: string) {
-    const partes = data.includes("/")
-      ? data.split("/")
-      : data.split("-").reverse();
+    const partes = data.substring(0, 10).split("-").reverse();
 
     return `${partes[0]}/${partes[1]}/${partes[2]}`;
   }
 
+  function formatarCPF(cpf: string) {
+    cpf = cpf.substring(0, 11)
+    return `${cpf.substring(0, 3)}.${cpf.substring(3, 6)}.${cpf.substring(6, 9)}-${cpf.substring(9, 11)}`
+  }
+
   function onEdit() {
     setCurrentState(MenuState.EDIT_PACIENTE);
+  }
+
+  async function onDelete() {
+    try {
+      const response = await deletePaciente(paciente.id);
+      setCurrentPaciente(undefined);
+      setCurrentState(MenuState.LISTA_PACIENTES);
+    } catch (error) {
+      console.error(error);
+      alert("Ocorreu um erro ao tentar deletar o paciente.");
+    }
   }
 
   return (
@@ -54,6 +71,7 @@ export function PerfilPaciente({ paciente }: Props) {
             </Button>
 
             <Button
+              onClick={onDelete}
               variant="destructive"
               className="flex gap-2"
             >
@@ -73,7 +91,7 @@ export function PerfilPaciente({ paciente }: Props) {
 
             <div>
               <span className="font-semibold">CPF:</span>
-              <p>{paciente.cpf}</p>
+              <p>{formatarCPF(paciente.cpf)}</p>
             </div>
 
             <div>

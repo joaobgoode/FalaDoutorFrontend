@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { getPacientes } from "@/services/PacienteService";
+
 import {
   Table,
   TableBody,
@@ -5,94 +8,42 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/components/ui/table";
+
+import type { Paciente } from "@/types/Paciente";
 import { useMenu } from "@/context/MenuContext";
-import { usePaciente } from "@/context/PacienteContext";
 import { MenuState } from "@/types/Menu";
-
-import type { Paciente } from "@/types/Paciente"
-
-export const pacientes: Paciente[] = [
-  {
-    id: "1",
-    nome: "João Almeida",
-    cpf: "12345678901",
-    nascimento: "1980-04-12",
-    plano: "Plano 1",
-  },
-  {
-    id: "2",
-    nome: "Marina Costa",
-    cpf: "98765432100",
-    nascimento: "1987-11-05",
-    plano: "Plano 2",
-  },
-  {
-    id: "3",
-    nome: "Felipe Barros",
-    cpf: "11223344556",
-    nascimento: "1975-02-20",
-    plano: "Plano 3",
-  },
-  {
-    id: "4",
-    nome: "Camila Ribeiro",
-    cpf: "55667788990",
-    nascimento: "1990-09-15",
-    plano: "Plano 1",
-  },
-  {
-    id: "5",
-    nome: "Ricardo Moreira",
-    cpf: "66778899001",
-    nascimento: "1982-03-09",
-    plano: "Plano 2",
-  },
-  {
-    id: "6",
-    nome: "Ana Paula Mendes",
-    cpf: "77889900112",
-    nascimento: "1995-07-30",
-    plano: "Plano 3",
-  },
-  {
-    id: "7",
-    nome: "Gustavo Freitas",
-    cpf: "88990011223",
-    nascimento: "1978-12-01",
-    plano: "Plano 1",
-  },
-  {
-    id: "8",
-    nome: "Laura Carvalho",
-    cpf: "99001122334",
-    nascimento: "1986-08-19",
-    plano: "Plano 2",
-  },
-  {
-    id: "9",
-    nome: "Sérgio Martins",
-    cpf: "22334455667",
-    nascimento: "1972-05-02",
-    plano: "Plano 3",
-  },
-  {
-    id: "10",
-    nome: "Helena Duarte",
-    cpf: "33445566778",
-    nascimento: "1993-01-14",
-    plano: "Plano 1",
-  },
-];
+import { usePaciente } from "@/context/PacienteContext";
 
 export function TablePaciente() {
-
   const { setCurrentState } = useMenu();
   const { setCurrentPaciente } = usePaciente();
+
+  const [pacientes, setPacientes] = useState<Paciente[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const result = await getPacientes();
+        setPacientes(result);
+      } catch (error: any) {
+        console.error("Erro ao buscar pacientes!", error);
+        setPacientes([]);
+      }
+      setLoading(false);
+    }
+
+    load();
+  }, []);
 
   function perfilPaciente(paciente: Paciente) {
     setCurrentPaciente(paciente);
     setCurrentState(MenuState.PERFIL_PACIENTE);
+  }
+
+  if (loading) {
+    return <div className="text-center mt-6">Carregando pacientes...</div>;
   }
 
   return (
@@ -107,7 +58,11 @@ export function TablePaciente() {
 
         <TableBody>
           {pacientes.map((paciente) => (
-            <TableRow key={paciente.id} className="hover:bg-muted/40" onClick={() => perfilPaciente(paciente)}>
+            <TableRow
+              key={paciente.id}
+              className="hover:bg-muted/40 cursor-pointer"
+              onClick={() => perfilPaciente(paciente)}
+            >
               <TableCell className="px-4">{paciente.nome}</TableCell>
               <TableCell className="px-4">{paciente.plano}</TableCell>
             </TableRow>

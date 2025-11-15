@@ -2,6 +2,8 @@
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
+import { createPaciente, updatePaciente } from "@/services/PacienteService";
+
 import {
   Field,
   FieldDescription,
@@ -28,6 +30,7 @@ import {
 import type { Paciente } from "@/types/Paciente";
 import { useMenu } from '../context/MenuContext'
 import { MenuState } from "../types/Menu";
+import { usePaciente } from "../context/PacienteContext";
 
 type Props = {
   paciente?: Paciente;
@@ -37,6 +40,7 @@ export function PacienteForm({ paciente }: Props) {
   const planos = ["Plano 1", "Plano 2", "Plano 3"];
 
   const { setCurrentState } = useMenu();
+  const { setCurrentPaciente } = usePaciente();
 
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
@@ -69,18 +73,36 @@ export function PacienteForm({ paciente }: Props) {
     setCurrentState(MenuState.PERFIL_PACIENTE);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     const dados: Paciente = {
       id: paciente?.id ?? crypto.randomUUID(),
       nome,
       cpf,
-      nascimento: date ? date.toLocaleDateString("pt-BR") : "",
+      nascimento: date ? date.toISOString() : "",
       plano,
     };
 
-    alert("Dados enviados:\n\n" + JSON.stringify(dados, null, 2));
+    if (paciente) {
+      try {
+        const result = await updatePaciente(paciente.id, dados);
+        setCurrentState(MenuState.PERFIL_PACIENTE);
+        setCurrentPaciente(result);
+      } catch (error: any) {
+        console.error("Erro ao atualizar médico!", error);
+        alert("Erro ao atualizar médico!");
+      }
+    } else {
+      try {
+        const result = await createPaciente(dados);
+        setCurrentState(MenuState.PERFIL_PACIENTE);
+        setCurrentPaciente(result);
+      } catch (error: any) {
+        console.error("Erro ao criar médico!", error);
+        alert("Erro ao criar médico!");
+      }
+    }
   }
 
   return (
@@ -166,7 +188,7 @@ export function PacienteForm({ paciente }: Props) {
 
 
         <div className="flex gap-4">
-          <Button type="submit">
+          <Button type="submit" onClick={handleSubmit}>
             {paciente ? "Salvar alterações" : "Criar"}
           </Button>
 
