@@ -47,6 +47,9 @@ export function PacienteForm({ paciente }: Props) {
       setCpf(paciente.cpf);
       setPlano(paciente.plano);
 
+      const data = new Date(paciente.dataNascimento);
+      setDate(data);
+
       const partes = paciente.dataNascimento.split("/");
       if (partes.length === 3) {
         const d = new Date(
@@ -138,7 +141,7 @@ export function PacienteForm({ paciente }: Props) {
 
             <Field>
               <FieldLabel htmlFor="plano">Plano</FieldLabel>
-              <Select value={plano} onValueChange={setPlano}>
+              <Select key={plano} value={plano} onValueChange={setPlano}>
                 <SelectTrigger id="plano">
                   <SelectValue placeholder="Selecione o plano" />
                 </SelectTrigger>

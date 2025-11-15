@@ -49,15 +49,9 @@ export function MedicoForm({ medico }: Props) {
       setCrm(medico.crm);
       setPlano(medico.plano);
 
-      const partes = medico.dataNascimento.split("/");
-      if (partes.length === 3) {
-        const d = new Date(
-          Number(partes[2]),
-          Number(partes[1]) - 1,
-          Number(partes[0])
-        );
-        setDate(d);
-      }
+      const data = new Date(medico.dataNascimento);
+      setDate(data);
+
     }
   }, [medico]);
 
@@ -151,7 +145,7 @@ export function MedicoForm({ medico }: Props) {
 
             <Field>
               <FieldLabel htmlFor="plano">Plano</FieldLabel>
-              <Select value={plano} onValueChange={setPlano}>
+              <Select key={plano} value={plano} onValueChange={setPlano}>
                 <SelectTrigger id="plano">
                   <SelectValue placeholder="Selecione o plano" />
                 </SelectTrigger>
