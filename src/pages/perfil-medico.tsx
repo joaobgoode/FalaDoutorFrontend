@@ -30,7 +30,7 @@ export function PerfilMedico({ medico }: Props) {
     return `${partes[0]}/${partes[1]}/${partes[2]}`;
   }
 
-  function onEdit(medico: Medico) {
+  function onEdit() {
     setCurrentState(MenuState.EDIT_MEDICO);
   }
 
@@ -47,7 +47,7 @@ export function PerfilMedico({ medico }: Props) {
 
           <div className="flex gap-4 mt-4">
             <Button
-              onClick={() => onEdit(medico)}
+              onClick={onEdit}
               variant="default"
               className="flex gap-2"
             >

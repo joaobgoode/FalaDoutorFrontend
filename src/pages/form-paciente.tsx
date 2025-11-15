@@ -7,7 +7,6 @@ import {
   FieldDescription,
   FieldLabel,
   FieldLegend,
-  FieldSeparator,
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -27,6 +26,8 @@ import {
 } from "@/components/ui/popover";
 
 import type { Paciente } from "@/types/Paciente";
+import { useMenu } from '../context/MenuContext'
+import { MenuState } from "../types/Menu";
 
 type Props = {
   paciente?: Paciente;
@@ -34,6 +35,8 @@ type Props = {
 
 export function PacienteForm({ paciente }: Props) {
   const planos = ["Plano 1", "Plano 2", "Plano 3"];
+
+  const { setCurrentState } = useMenu();
 
   const [nome, setNome] = useState("");
   const [cpf, setCpf] = useState("");
@@ -61,6 +64,10 @@ export function PacienteForm({ paciente }: Props) {
       }
     }
   }, [paciente]);
+
+  function handleCancel() {
+    setCurrentState(MenuState.PERFIL_PACIENTE);
+  }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -157,16 +164,17 @@ export function PacienteForm({ paciente }: Props) {
           </div>
         </FieldSet>
 
-        <FieldSeparator />
 
         <div className="flex gap-4">
           <Button type="submit">
             {paciente ? "Salvar alterações" : "Criar"}
           </Button>
 
-          <Button variant="outline" type="button">
-            Cancelar
-          </Button>
+          {paciente &&
+            <Button variant="outline" type="button" onClick={handleCancel}>
+              Cancelar
+            </Button>
+          }
         </div>
       </form>
     </div>
